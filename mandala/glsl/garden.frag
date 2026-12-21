@@ -47,7 +47,7 @@ float getLocalTime() {
  * 2‑D-hash → 4‑D vector in [0,1]. Fast, repeatable pseudo‑random that also
  * depends on the global `startSeed` so whole pattern can be re‑seeded.
  */
-#define HASH_MODE 1
+#define HASH_MODE 0
 
 vec4 hash24(vec2 t) {
     #if HASH_MODE == 0
