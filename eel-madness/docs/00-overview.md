@@ -59,12 +59,28 @@ swimming through a living underwater scene, controlled by keyboard or touch.
   beans & rice patch, the LOVE axis, seafloor on every plane (far-plane fog),
   rocks + the dressing shaker, new kelp types, the eel light.
 - [11-revamp-notes.md](11-revamp-notes.md) — initial direction notes (not a
-  spec) for the exploration/tunnels/light-management overhaul.
+  spec) for the exploration/tunnels/light-management overhaul — direction
+  superseded by 12–13; some material still useful as reference.
+- [12-new-revamp-notes.md](12-new-revamp-notes.md) — Matt's raw direction
+  notes for the reboot: retire the falling-food game, keep the engine, the
+  asset bottleneck, the story theme.
+- [13-reboot-concept.md](13-reboot-concept.md) — the reboot concept &
+  decisions so far: the story beneath, the force/surges/manifestations,
+  tiered endings, the two aesthetics + growth automaton, doors-within-doors,
+  characters/lore/favor, the soul economy, open questions.
+- [14-reboot-plan.md](14-reboot-plan.md) — the reboot build plan: the spec
+  sequence (`specs/s01`–`s09`), remaining design conversations, ground
+  rules for spec work.
 
 ## Current scope
 
-The game (see [07-progression](07-progression.md)): food falls from the surface, the
-auto-mouth eats it, and eating drives four persistent progression axes that transform
+**The reboot is the active effort** (2026-07): the falling-food game below is being
+replaced while the engine stays — see [13-reboot-concept.md](13-reboot-concept.md)
+and [14-reboot-plan.md](14-reboot-plan.md). The shipped game remains the live build
+in the meantime and must keep working.
+
+The shipped game (see [07-progression](07-progression.md)): food falls from the surface,
+the auto-mouth eats it, and eating drives four persistent progression axes that transform
 a dark barren sea into a bright living one — critters, flora, magic effects, and eel
 powers all dial in as each axis climbs its 30 levels, celebrated with level-up popups
 ([08-levels](08-levels.md)). P0–P2 and the level system are implemented; no sound yet.

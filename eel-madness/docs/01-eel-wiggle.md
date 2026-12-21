@@ -46,7 +46,7 @@ We add this **at render time only**, as a lateral offset along each spine point'
 t_i     = i / (N-1)                          # 0 at head, 1 at tail
 env(t)  = 0.10 + 0.90 * t^1.4                # amplitude envelope: a little head sway, most at tail
 A       = widthScale * (2.0 + 6.0 * speedSm) # px; grows with smoothed speed
-offset_i = A * env(t_i) * sin(phase - t_i * WAVELENGTHS * 2π)     # WAVELENGTHS ≈ 1.5
+offset_i = A * env(t_i) * sin(phase - t_i * wavelengths * 2π)     # EEL_REC.wave.wavelengths ≈ 1.5
 r_i     = p_i + n_i * offset_i               # rendered spine point
 ```
 
@@ -141,17 +141,17 @@ up, which is exactly what a real fish-shaped thing would do. No pop.
   rest.
 
   **The hairline is a skull oval.** Imagine the oval of a mammal skull sitting on the spine
-  (center at `WIG_OVAL_S`, radii `WIG_OVAL_RA` along the body × `WIG_OVAL_RB` upward). Locks
-  root along its arc, in the head frame where 0° points at the nose and 90° is straight up:
-  from `WIG_ARC_START` (≈80°, just shy of the crown) back and down to `WIG_ARC_END` (≈155°,
-  the nape). Lock length grows front→back, so the longest hair hangs from the nape. Roots sit
-  `WIG_ROOT_PROUD` off the oval surface; per-lock jitter, fixed at startup, is along the arc
-  (`WIG_ATTACH_ASTD`, degrees) and radial (`WIG_ATTACH_RSTD`, kept small so roots hug the
-  skull). The oval frame lives on the rendered spine at `WIG_OVAL_S`, so the hairline rides
-  the head through turns and squashes with `sideSm` mid-roll like every other decoration.
-  Count/length/thickness knobs: `WIG_LOCKS`, `WIG_POINTS`, `WIG_THICK`, `WIG_THICK_VAR` in
-  eel.js; **hair color is in style.css** (`#eel-wig path` — fill is the hair, stroke is the
-  lock edge).
+  (center at `WIG_OVAL_S`, radii `EEL_REC.wig.ovalRa` along the body × `.ovalRb` upward).
+  Locks root along its arc, in the head frame where 0° points at the nose and 90° is straight
+  up: from `EEL_REC.wig.arcStart` (≈45°, just shy of the crown) back and down to `.arcEnd`
+  (≈155°, the nape). Lock length grows front→back, so the longest hair hangs from the nape.
+  Roots sit `EEL_REC.wig.rootProud` off the oval surface; per-lock jitter, fixed at startup,
+  is along the arc (`WIG_ATTACH_ASTD`, degrees) and radial (`WIG_ATTACH_RSTD`, kept small so
+  roots hug the skull). The oval frame lives on the rendered spine at `WIG_OVAL_S`, so the
+  hairline rides the head through turns and squashes with `sideSm` mid-roll like every other
+  decoration. Lock count is structural (`WIG_LOCKS`, `WIG_POINTS` in eel.js);
+  length/thickness are `EEL_REC.wig.lenBase/lenStep/thick/thickVar`; **hair color is in
+  style.css** (`#eel-wig path` — fill is the hair, stroke is the lock edge).
 - **Dorsal fringe**: the translucent stroke on the body path doubles as the continuous
   dorsal/ventral fin membrane eels have; a dedicated fin ribbon path is a roadmap item.
 
@@ -163,15 +163,18 @@ Later decorations (fins, accessories, expressions) plug into the same `pointAt(s
 
 ## Risks & tuning notes
 
-- **Every feel knob is a named constant at the top of `eel.js`**, grouped by system: spine
-  (`MAX_BEND`), wave (`FREQ_*`, `AMP_*`, `ENV_*`, `WAVELENGTHS`), head injection
-  (`HEADWIG_*`), steering/speed (`TURN_RATE_*`, `MAX_SPEED_BL`, `TAU_*`, `WALL_*`),
-  eye/lashes (`EYE_*`, `PUPIL_*`, `LASH_*`), wig (`WIG_*`). No tuning number hides in a
-  function body — only math identities, epsilons, and per-lock/per-point phase strides
-  (pure decorrelation, not feel) stay inline. The core of the swim feel is `MAX_BEND`
-  plus the wave and head-injection groups.
+- **Every feel knob lives at the top of `eel.js`**, grouped by system. The wave/head-
+  injection and wig feel groups moved into the exported **`EEL_REC` parameter record**
+  (docs/13 paper-doll direction; the animator studio, docs/specs/s01, binds live knobs to
+  it): `EEL_REC.wave.*` (freq/amp/envelope/wavelengths/headwig) and `EEL_REC.wig.*`
+  (lock geometry, rest pose, sway). The rest stay named constants: spine (`MAX_BEND`),
+  steering/speed (`TURN_RATE_*`, `MAX_SPEED_BL`, `TAU_*`, `WALL_*`), eye/lashes (`EYE_*`,
+  `PUPIL_*`, `LASH_*`), structural wig (`WIG_LOCKS`, `WIG_POINTS`, attachment jitter).
+  No tuning number hides in a function body — only math identities, epsilons, and
+  per-lock/per-point phase strides (pure decorrelation, not feel) stay inline. The core
+  of the swim feel is `MAX_BEND` plus `EEL_REC.wave`.
 - If turns look too stiff → raise `MAX_BEND`; too noodly → lower it.
-- If fast swimming looks frantic → lower `FREQ_SLOPE` before touching amplitude.
+- If fast swimming looks frantic → lower `EEL_REC.wave.freqSlope` before touching amplitude.
 - Watch for outline self-intersection at max bend + max amplitude near the thick head section;
   if it appears, cap `env * A` against local radius of curvature (not needed at current
   values).

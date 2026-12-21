@@ -18,8 +18,8 @@ import { FrontPlane } from './fgplane.js';
 import { Rocks } from './rocks.js';
 import { initUI } from './ui.js';
 import { progress } from './progress.js';
-import { AXES, FOODS, MOBILE, AMOUNT_SCALE, DIALS, GREET, BOOST, EAT_FX, LEVELS,
-  GRADES, COMBO, ROCKS, EEL_LIGHT, lightParams } from './tuning.js';
+import { AXES, FOODS, MOBILE, AMOUNT_SCALE, DIALS, GREET, EEL_HEART, BOOST, EAT_FX,
+  LEVELS, GRADES, COMBO, ROCKS, EEL_LIGHT, lightParams } from './tuning.js';
 import { clamp, lerp, expApproach } from './math.js';
 import { mainFloorY } from './worldgen.js';
 
@@ -158,9 +158,8 @@ let lastLife = -1;
 let lastEelMagic = -1;
 let greetCd = 0;
 let posT = 0;
-const EEL_HEART = {   // rose-pink, the EEL MAGIC hue — a little fan of three
-  color: '#ff9db8', size: 16.5, count: 3, pattern: 'fan', spread: 16,
-};
+// (EEL_HEART — the eel's greet-heart spec — moved to tuning.js so the
+// animator studio emits the same signature.)
 
 // Screen feedback (docs/06): a gentle colored flash + camera shake — big for
 // eats (scaled by the food's amount), tiny and rose for greets.

@@ -13,14 +13,14 @@ cd "$(dirname "$0")/.." || exit 1
 MAX=3
 fail=0
 
-for f in js/*.js; do
+for f in $(find js -name '*.js' -type f | sort); do
   if ! node --check "$f" 2>/dev/null; then
     echo "SYNTAX FAIL  $f"
     node --check "$f" 2>&1 | head -5
     fail=1
   fi
 done
-[ "$fail" -eq 0 ] && echo "syntax ok     js/*.js"
+[ "$fail" -eq 0 ] && echo "syntax ok     js/**/*.js"
 
 for t in tests/check-*.mjs; do
   attempt=0 passed=""

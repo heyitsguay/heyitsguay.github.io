@@ -1,0 +1,138 @@
+/* The animator studio's panel + overrides (docs/specs/s01). Loaded AFTER
+   style.css on studio.html only — the game never sees this file. Remember the
+   CSS-beats-attributes gotcha: never style fill/opacity of stage sprites
+   here. */
+
+#studio {
+  /* the game sets touch-action/user-select off for steering; the panel is a
+     normal document again */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#studio-panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: 300px;
+  overflow-y: auto;
+  touch-action: auto;
+  background: rgba(6, 18, 26, 0.92);
+  border: 1px solid rgba(140, 200, 220, 0.18);
+  border-radius: 10px;
+  padding: 14px;
+  color: #cfe4ec;
+  font: 13px/1.45 system-ui, sans-serif;
+  z-index: 10;
+}
+
+/* any [hidden] subtree in the panel must actually hide (the CLAUDE.md
+   gotcha: display rules beat the hidden attribute) */
+#studio-panel [hidden] { display: none !important; }
+
+#studio-panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+#studio-panel h1 { font-size: 15px; color: #eaf6fa; font-weight: 600; }
+#studio-panel h2 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7fa8b6;
+  margin: 14px 0 6px;
+}
+#studio-panel a { color: #8fd0e8; text-decoration: none; font-size: 12px; }
+
+#studio-panel section { margin-bottom: 6px; }
+
+#asset-select {
+  width: 100%;
+  padding: 6px;
+  background: #0b2230;
+  color: #dff0f6;
+  border: 1px solid rgba(140, 200, 220, 0.25);
+  border-radius: 6px;
+}
+
+#studio-panel .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+#studio-panel button {
+  padding: 5px 10px;
+  background: #0e2a3a;
+  color: #dff0f6;
+  border: 1px solid rgba(140, 200, 220, 0.25);
+  border-radius: 6px;
+  cursor: pointer;
+  font: 12px system-ui, sans-serif;
+}
+#studio-panel button:hover { background: #14394e; }
+#studio-panel button.on {
+  background: #1c5570;
+  border-color: #58b7d8;
+  color: #fff;
+}
+#studio-panel button kbd {
+  font-size: 10px;
+  opacity: 0.55;
+  margin-left: 3px;
+}
+
+#studio-panel .seg { display: flex; gap: 0; margin-top: 6px; }
+#studio-panel .seg button { border-radius: 0; flex: 1; }
+#studio-panel .seg button:first-child { border-radius: 6px 0 0 6px; }
+#studio-panel .seg button:last-child { border-radius: 0 6px 6px 0; }
+
+.knob-row, .env-row {
+  display: grid;
+  grid-template-columns: 92px 1fr 52px;
+  gap: 6px;
+  align-items: center;
+  margin: 3px 0;
+}
+.knob-row label, .env-row label {
+  font-size: 11px;
+  color: #a8c6d2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.knob-row input[type=range], .env-row input[type=range] { width: 100%; min-width: 0; }
+.knob-row input[type=number] {
+  width: 100%;
+  background: #0b2230;
+  color: #dff0f6;
+  border: 1px solid rgba(140, 200, 220, 0.2);
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 2px 3px;
+}
+.env-row output { font-size: 11px; color: #dff0f6; text-align: right; }
+
+#knob-recs details {
+  border: 1px solid rgba(140, 200, 220, 0.14);
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin-bottom: 6px;
+}
+#knob-recs summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: #bfe0ea;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#knob-recs summary button { padding: 2px 8px; font-size: 11px; }
+#knob-recs .empty { font-size: 11px; color: #6f96a4; font-style: italic; }
+
+#studio-panel .chk {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #a8c6d2;
+}
+#studio-panel .note { font-size: 11px; color: #6f96a4; margin-top: 8px; }
+#studio-note:empty { display: none; }

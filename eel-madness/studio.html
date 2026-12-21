@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eel Madness — Animator Studio</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body id="studio">
+<!-- The stage: the game's exact layer stack (docs/04) minus game UI.
+     Constructors query these ids/groups — keep them in sync with index.html. -->
+<canvas id="water"></canvas>
+<svg id="eel-layer" xmlns="http://www.w3.org/2000/svg">
+  <g id="critters"></g>
+  <g id="food"></g>
+  <g id="eel">
+    <rect id="eel-damage"/>
+    <path id="eel-mouth"/>
+    <path id="eel-body"/>
+    <path id="eel-lip"/>
+    <path id="eel-shadow"/>
+    <ellipse id="eel-eye"/>
+    <circle id="eel-pupil"/>
+    <circle id="eel-shine"/>
+    <g id="eel-lashes"></g>
+    <g id="eel-wig"></g>
+  </g>
+</svg>
+<div id="veil"></div>
+<svg id="glow-layer" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="glow-grad">
+      <stop offset="0%" stop-color="#bfeeff" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#bfeeff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#bfeeff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g id="bg-glows"></g>
+  <g id="glows"></g>
+  <g id="hearts"></g>
+</svg>
+
+<!-- The panel: sections are static shells; js/studio/panel.js fills them. -->
+<aside id="studio-panel">
+  <header>
+    <h1>Animator Studio</h1>
+    <a href="index.html" title="back to the game">game &rarr;</a>
+  </header>
+  <section id="s-asset">
+    <select id="asset-select" aria-label="Asset"></select>
+  </section>
+  <section id="s-behaviors">
+    <h2>Behaviors</h2>
+    <div id="behavior-btns" class="btns"></div>
+  </section>
+  <section id="s-time">
+    <h2>Time</h2>
+    <div class="btns">
+      <button id="t-pause">Pause <kbd>space</kbd></button>
+      <button id="t-step">Step <kbd>.</kbd></button>
+    </div>
+    <div class="seg" id="speed-seg"></div>
+  </section>
+  <section id="s-env">
+    <h2>Environment</h2>
+    <div id="env-sliders"></div>
+    <div class="seg" id="light-presets"></div>
+    <div id="zoom-row"></div>
+    <label class="chk"><input type="checkbox" id="backdrop-chk" checked> water backdrop</label>
+  </section>
+  <section id="s-knobs">
+    <h2>Knobs</h2>
+    <div id="knob-recs"></div>
+  </section>
+  <section id="s-share">
+    <div class="btns">
+      <button id="copy-url">Copy URL</button>
+      <button id="reset-knobs">Reset knobs</button>
+    </div>
+    <p id="studio-note" class="note"></p>
+  </section>
+  <p class="note">Workbench, not the game: perf rules are relaxed here — judge
+    frame cost in the game itself.</p>
+</aside>
+<script type="module" src="js/studio/studio.js"></script>
+</body>
+</html>

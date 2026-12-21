@@ -19,20 +19,55 @@ const EEL_LEN = 375;          // actual body length, world px
 const MAX_BEND = 0.26;        // rad per segment — lower = stiffer body
 const START_DEPTH = 486;      // spawn: world px below the surface (food falls from up there)
 
-// Traveling wave (render-time undulation)
-const WAVELENGTHS = 1.5;      // wave cycles along the body
-const FREQ_BASE = 0.4;        // Hz at idle
-const FREQ_SLOPE = 2.3;       // extra Hz at full speed
-const AMP_BASE = 1.0;         // px lateral amplitude at idle (at REF_LEN scale)
-const AMP_SLOPE = 16.0;        // extra px at full speed
-const ENV_HEAD = 0.1;        // fraction of full amplitude at the head (tail gets 1)
-const ENV_EXP = 1.4;          // envelope curve — higher pushes motion tailward
-
-// Head wiggle injection: the head's *actual* position oscillates a little so
-// the chain records a sinuous path (see docs/01). Units: segment lengths per
-// unit of sine swing. Keep small — the visible motion belongs to the body.
-const HEADWIG_BASE = 0.06;
-const HEADWIG_SLOPE = 0.14;   // extra at full speed
+// ---- The eel parameter RECORD (docs/13 paper-doll direction, docs/specs/s01).
+// Live-tunable FEEL values, read at use time every frame — the animator studio
+// binds knobs to these and "copy record" exports the block. Structural
+// constants (spine/lock counts, buffers) stay module consts and need a reload
+// to change. Values are Matt-tuned; keep them.
+export const EEL_REC = {
+  // Traveling wave (render-time undulation) + head wiggle injection: the
+  // head's *actual* position oscillates a little so the chain records a
+  // sinuous path (see docs/01). headwig units: segment lengths per unit of
+  // sine swing — keep small, the visible motion belongs to the body.
+  wave: {
+    wavelengths: 1.5,   // wave cycles along the body
+    freqBase: 0.4,      // Hz at idle
+    freqSlope: 2.3,     // extra Hz at full speed
+    ampBase: 1.0,       // px lateral amplitude at idle (at REF_LEN scale)
+    ampSlope: 16.0,     // extra px at full speed
+    envHead: 0.1,       // fraction of full amplitude at the head (tail gets 1)
+    envExp: 1.4,        // envelope curve — higher pushes motion tailward
+    headwigBase: 0.06,
+    headwigSlope: 0.14, // extra at full speed
+  },
+  // The wig (docs/01): lock geometry, rest pose, and sway forces. Hairline
+  // angles are degrees in the head frame (0 = nose, 90 = up, 180 = tail);
+  // lengths/widths are WPROF units. The idle sway terms are strong on
+  // purpose: at rest the hair billows, the water owns it. Structural wig
+  // constants (lock/point counts, attachment jitter) stay consts below.
+  wig: {
+    lenBase: 34,        // shortest (front) lock length
+    lenStep: 7,         // extra length per lock toward the back
+    thick: 1.0,         // lock half-width at its widest
+    thickVar: 0.7,      // extra thickness, cycling every 3rd lock
+    arcStart: 45,       // deg — first (shortest) lock, just shy of the crown
+    arcEnd: 155,        // deg — last (longest) lock, at the nape
+    ovalRa: 14,         // skull-oval radius along the body
+    ovalRb: 9,          // oval radius upward (~scalp height at the crown)
+    rootProud: 0.5,     // roots sit this far off the oval surface
+    restTau: 2.6,       // s — weak rest-pose pull; higher = water owns the hair
+    liftBase: 0.22,     // rest-pose lift off the scalp (slow sines ride on it)
+    swayBeat: 14,       // sway synced to the body wave, at idle (px/s at REF_LEN)
+    swayBeatSlope: 18,  // extra at full speed
+    swayBeatFreq: 1.1,  // multiple of the body wave phase
+    swaySlow: 9,        // slow ambient billow
+    swaySlowF: 0.42,    // rad/s
+    shoulder: 0.3,      // fraction of the lock at/near full width
+    rootW: 0.55,        // width at the root, fraction of max
+    tipExp: 0.85,       // taper curve after the shoulder
+    minW: 0.3,          // px floor so tips don't vanish
+  },
+};
 
 // Steering & speed
 const MAX_SPEED_BL = 1.15;    // body lengths per second at full effort
@@ -105,43 +140,22 @@ const TAU_MOUTH_OPEN = 0.07;  // s — snap open
 const TAU_MOUTH_CLOSE = 0.12; // s
 // contour indices of the mouth-interior polygon (pivot, lower lip, nose, upper lip)
 const MOUTH_POLY = [4, 3, 2, 6, 5];
-const WIG_LOCKS = 15;
-const WIG_POINTS = 8;     // chain points per lock
-const WIG_THICK = 1.0;    // lock half-width at its widest, in WPROF units
-const WIG_THICK_VAR = 0.7; // extra thickness, cycling every 3rd lock
+// Structural wig constants — pool sizes and startup-time values; the wig's
+// FEEL knobs (lock geometry, rest pose, sway) live in EEL_REC.wig above.
 // (hair COLOR lives in style.css: #eel-wig path — fill is the hair, stroke is the lock edge)
 // Hairline: imagine the oval of a mammal skull sitting on the spine — locks
-// root along its arc over the back of the head. Angles are degrees in the head
-// frame: 0 points at the nose, 90 is straight up, 180 is toward the tail.
+// root along its arc over the back of the head (EEL_REC.wig.arcStart/arcEnd).
+const WIG_LOCKS = 15;
+const WIG_POINTS = 8;     // chain points per lock
 const WIG_OVAL_S = 0.10;      // spine anchor of the oval's center
-const WIG_OVAL_RA = 14;       // oval radius along the body
-const WIG_OVAL_RB = 9;        // oval radius upward (~scalp height at the crown)
-const WIG_ARC_START = 45;     // deg — first (shortest) lock, just shy of the crown
-const WIG_ARC_END = 155;      // deg — last (longest) lock, at the nape
-const WIG_ROOT_PROUD = 0.5;   // roots sit this far off the oval surface
 // Attachment jitter, fixed per lock at startup: along the hairline arc
 // (degrees) and radially off the surface (keep small — roots hug the skull).
 const WIG_ATTACH_ASTD = 3;
 const WIG_ATTACH_RSTD = 0.25;
-const WIG_LEN_BASE = 34;      // shortest (front) lock length
-const WIG_LEN_STEP = 7;       // extra length per lock toward the back
-const WIG_REST_TAU = 2.6;     // s — weak pull to the rest pose; higher = water owns the hair
-// Rest-pose lift off the scalp: base + two slow incommensurate sines (amp, rad/s)
-const WIG_LIFT_BASE = 0.22;
+// Rest-pose lift off the scalp: EEL_REC.wig.liftBase + these two slow
+// incommensurate sines (amp, rad/s)
 const WIG_LIFT_A1 = 0.18; const WIG_LIFT_F1 = 0.31;
 const WIG_LIFT_A2 = 0.12; const WIG_LIFT_F2 = 0.173;
-// Sway forces on free points (px/s at REF_LEN scale) — the idle terms are
-// strong on purpose: at rest the hair billows, the water owns it.
-const WIG_SWAY_BEAT = 14;     // synced to the body wave, at idle
-const WIG_SWAY_BEAT_SLOPE = 18; // extra at full speed
-const WIG_SWAY_BEAT_FREQ = 1.1; // multiple of the body wave phase
-const WIG_SWAY_SLOW = 9;      // slow ambient billow
-const WIG_SWAY_SLOW_F = 0.42; // rad/s
-// Lock ribbon silhouette: near-full width to the shoulder, then a soft tip
-const WIG_SHOULDER = 0.3;     // fraction of the lock at/near full width
-const WIG_ROOT_W = 0.55;      // width at the root, fraction of max
-const WIG_TIP_EXP = 0.85;     // taper curve after the shoulder
-const WIG_MIN_W = 0.3;        // px floor so tips don't vanish
 const WIG_DAMAGE_PAD = 12;    // margin around the wig bbox swept by the Chromium
                               // damage rect (see docs/04) — covers spline overshoot
 
@@ -405,7 +419,8 @@ export class Eel {
 
     // Undulation phase: always ticking (idle sway), faster with speed — and
     // faster still mid-burst (the eel visibly works harder).
-    this.phase += (FREQ_BASE + FREQ_SLOPE * this.speedSm)
+    const WV = EEL_REC.wave;
+    this.phase += (WV.freqBase + WV.freqSlope * this.speedSm)
       * (1 + BOOST_WIG_F * this.boost01) * TAU * dt;
 
     // Integrate the head, injecting lateral wiggle as a sine *delta* (no net
@@ -413,7 +428,7 @@ export class Eel {
     const hx = Math.cos(this.heading), hy = Math.sin(this.heading);
     this.hx = hx; this.hy = hy;
     const s = Math.sin(this.phase);
-    const dLat = (s - this.prevSin) * this.seg * (HEADWIG_BASE + HEADWIG_SLOPE * this.speedSm);
+    const dLat = (s - this.prevSin) * this.seg * (WV.headwigBase + WV.headwigSlope * this.speedSm);
     this.prevSin = s;
     this.x += hx * this.speed * dt - hy * dLat;
     this.y += hy * this.speed * dt + hx * dLat;
@@ -460,7 +475,8 @@ export class Eel {
 
     // Rendered spine = chain + traveling wave along chain normals (the wave
     // swells during a speed burst, and briefly during a combo surge).
-    const amp = this.ws * (AMP_BASE + AMP_SLOPE * this.speedSm)
+    const WV = EEL_REC.wave;
+    const amp = this.ws * (WV.ampBase + WV.ampSlope * this.speedSm)
       * (1 + BOOST_WIG_A * this.boost01 + EXCITE_WIG_A * this.excite01);
     for (let i = 0; i < N; i++) {
       const j0 = Math.max(i - 1, 0), j1 = Math.min(i + 1, N - 1);
@@ -468,8 +484,8 @@ export class Eel {
       const tm = Math.hypot(tx, ty) || 1;
       tx /= tm; ty /= tm;
       const t = i / (N - 1);
-      const env = ENV_HEAD + (1 - ENV_HEAD) * Math.pow(t, ENV_EXP);
-      const off = amp * env * Math.sin(this.phase - t * WAVELENGTHS * TAU);
+      const env = WV.envHead + (1 - WV.envHead) * Math.pow(t, WV.envExp);
+      const off = amp * env * Math.sin(this.phase - t * WV.wavelengths * TAU);
       rx[i] = px[i] - ty * off;
       ry[i] = py[i] + tx * off;
     }
@@ -633,9 +649,10 @@ export class Eel {
   // the wake, sway, and relax weakly toward a rest pose flowing up-and-back)
   // rendered as a filled tapered ribbon around the chain, like a mini eel body.
   renderWig() {
+    const WG = EEL_REC.wig;
     const ws = this.ws, side = this.sideSm, dt = this.dt || 0.016;
     // weak rest pull: the hair mostly does what the water tells it
-    const restPull = 1 - Math.exp(-dt / WIG_REST_TAU);
+    const restPull = 1 - Math.exp(-dt / WG.restTau);
     const lox = this.lox, loy = this.loy;
     const time = this.time;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -646,17 +663,17 @@ export class Eel {
     const upX = c.nx * side, upY = c.ny * side;
     for (let i = 0; i < WIG_LOCKS; i++) {
       // root on the hairline arc, with fixed per-lock jitter
-      const th = (WIG_ARC_START + (WIG_ARC_END - WIG_ARC_START) * (i / (WIG_LOCKS - 1)))
+      const th = (WG.arcStart + (WG.arcEnd - WG.arcStart) * (i / (WIG_LOCKS - 1)))
         * Math.PI / 180 + this.wigJitA[i];
-      const proud = WIG_ROOT_PROUD + this.wigJitR[i];
-      const ra = (WIG_OVAL_RA + proud) * ws, rb = (WIG_OVAL_RB + proud) * ws;
+      const proud = WG.rootProud + this.wigJitR[i];
+      const ra = (WG.ovalRa + proud) * ws, rb = (WG.ovalRb + proud) * ws;
       const bx = c.x + fwX * Math.cos(th) * ra + upX * Math.sin(th) * rb;
       const by = c.y + fwY * Math.cos(th) * ra + upY * Math.sin(th) * rb;
       // Rest pose: lie back along the body from the root (near-zero slope),
       // lifted a touch off the scalp, drifting slowly and smoothly as if in
       // water — two incommensurate slow sines per lock stand in for randomness.
       // (The i·… phase strides here and below just decorrelate the locks.)
-      const lift = WIG_LIFT_BASE
+      const lift = WG.liftBase
         + WIG_LIFT_A1 * Math.sin(time * WIG_LIFT_F1 + i * 2.13)
         + WIG_LIFT_A2 * Math.sin(time * WIG_LIFT_F2 + i * 0.71);
       let rdx = c.tx + upX * lift;
@@ -664,7 +681,7 @@ export class Eel {
       const rm = Math.hypot(rdx, rdy) || 1;
       rdx /= rm; rdy /= rm;
       const perpX = -rdy, perpY = rdx;
-      const L = (WIG_LEN_BASE + i * WIG_LEN_STEP) * ws;   // long locks
+      const L = (WG.lenBase + i * WG.lenStep) * ws;   // long locks
       const segL = L / (WIG_POINTS - 1);
 
       const xs = this.wigX[i], ys = this.wigY[i];
@@ -676,9 +693,9 @@ export class Eel {
       }
       // forces on free points: sway + weak pull toward the rest pose
       for (let j = 1; j < WIG_POINTS; j++) {
-        const sway = (Math.sin(this.phase * WIG_SWAY_BEAT_FREQ + j * 0.7 + i * 1.5)
-            * (WIG_SWAY_BEAT + WIG_SWAY_BEAT_SLOPE * this.speedSm)
-          + Math.sin(time * WIG_SWAY_SLOW_F + j * 1.1 + i * 2.3) * WIG_SWAY_SLOW) * ws * dt;
+        const sway = (Math.sin(this.phase * WG.swayBeatFreq + j * 0.7 + i * 1.5)
+            * (WG.swayBeat + WG.swayBeatSlope * this.speedSm)
+          + Math.sin(time * WG.swaySlowF + j * 1.1 + i * 2.3) * WG.swaySlow) * ws * dt;
         xs[j] += perpX * sway + (bx + rdx * segL * j - xs[j]) * restPull;
         ys[j] += perpY * sway + (by + rdy * segL * j - ys[j]) * restPull;
       }
@@ -694,12 +711,12 @@ export class Eel {
 
       // Inflate the chain into a lock: full-bodied through the middle,
       // tapering to a soft point at the tip.
-      const maxW = (WIG_THICK + (i % 3) * WIG_THICK_VAR) * ws;
+      const maxW = (WG.thick + (i % 3) * WG.thickVar) * ws;
       for (let j = 0; j < WIG_POINTS; j++) {
         const u = j / (WIG_POINTS - 1);
-        const lw = maxW * (u < WIG_SHOULDER
-          ? WIG_ROOT_W + (1 - WIG_ROOT_W) * (u / WIG_SHOULDER)
-          : Math.pow(1 - (u - WIG_SHOULDER) / (1 - WIG_SHOULDER), WIG_TIP_EXP)) + WIG_MIN_W;
+        const lw = maxW * (u < WG.shoulder
+          ? WG.rootW + (1 - WG.rootW) * (u / WG.shoulder)
+          : Math.pow(1 - (u - WG.shoulder) / (1 - WG.shoulder), WG.tipExp)) + WG.minW;
         const j0 = Math.max(j - 1, 0), j1 = Math.min(j + 1, WIG_POINTS - 1);
         let tx = xs[j1] - xs[j0], ty = ys[j1] - ys[j0];
         const tm = Math.hypot(tx, ty) || 1;

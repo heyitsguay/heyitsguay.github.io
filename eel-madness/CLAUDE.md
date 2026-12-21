@@ -4,7 +4,17 @@ A vanilla HTML/CSS/JS/WebGL game: an eel with a platinum wig swims through a kel
 eating falling food to transform a dark barren sea into a bright living one. Progression
 runs on five persistent axes (LIGHT / LIFE / WORLD MAGIC / EEL MAGIC / LOVE — docs/07;
 LOVE is greet-charged, docs/10), each quantized into 30 levels with level-up popups
-(docs/08); phases P0–P3 and the level system are implemented, P4 (docs/10) in progress.
+(docs/08); phases P0–P3 and the level system are implemented. P4 (docs/10) was in
+progress when the project pivoted to the reboot (below).
+
+**CURRENT EFFORT (2026-07): THE REBOOT.** The falling-food game is being replaced;
+the "engine" (SVG animation + photoreal assets, VFX, procedural world, eel feel, NPC
+relationships) stays. Start at `docs/13-reboot-concept.md` (design decisions — the
+source of truth) and `docs/14-reboot-plan.md` (the spec sequence in `docs/specs/`).
+The animator studio (`docs/specs/s01`) v1 is built — `studio.html` + `js/studio/`,
+outside the game's load path. Next build task: s02's dialogue engine. Next design
+conversation with Matt: the shape of the cast. The shipped game must keep working,
+and its tests stay green, until the reboot deliberately replaces it.
 
 ## Workflow rules
 
@@ -49,7 +59,11 @@ LOVE is greet-charged, docs/10), each quantized into 30 levels with level-up pop
 | `docs/08-levels.md` | discrete level system: 30 levels/axis, chained level-up popups, quantization layer |
 | `docs/09-infinite-sea.md` | the infinite procedural sea: seeded chunks/worldgen, the spawn tensor (bands × hotspots × damping), P3 species, GL precision scheme |
 | `docs/10-p4.md` | the P4 build: food grades, combos + stamina bar, beans & rice patch, LOVE axis, seafloor on all planes (far-plane fog, blur removed), rocks + shaker, kelp types, the eel light |
-| `docs/11-revamp-notes.md` | direction notes (not a spec) for the planned exploration/tunnels/light-management overhaul |
+| `docs/11-revamp-notes.md` | direction notes (not a spec) for the exploration/tunnels overhaul — direction superseded by docs/12–13; some material still reference |
+| `docs/12-new-revamp-notes.md` | Matt's raw direction notes for the reboot: retire the falling-food game, keep the engine; the asset bottleneck, story theme |
+| `docs/13-reboot-concept.md` | the reboot concept & decisions: story-beneath, the force/surges/manifestations, tiered endings, two aesthetics + growth automaton, doors-within-doors, characters/lore/favor, soul economy, open questions |
+| `docs/14-reboot-plan.md` | the reboot build plan: spec sequence + status board, remaining design conversations, ground rules for spec work |
+| `docs/specs/s01–s09` | individual reboot specs (animator studio, dialogue, growth automaton, doors & levels, persistence, surges, relationships, hometown/shattering, level editor) — reread + update a spec before building it |
 
 ## Facts you'll want at zero context
 
@@ -91,7 +105,9 @@ LOVE is greet-charged, docs/10), each quantized into 30 levels with level-up pop
 - Cartoon over realism: proportions (big head, huge gape, flowing wig) deliberately deviate
   from real eels for visual effect. Cute > accurate.
 - Perf target: mid-range phone at 60fps. No SVG filters, no GL textures/framebuffers —
-  degradation levers are listed in `docs/03-environment.md`.
+  degradation levers are listed in `docs/03-environment.md`. (For reboot work the
+  texture/framebuffer ban is relaxed: a few basic texture buffers + shaders are
+  budgeted, profile as you go — docs/13.)
 - Subtle-but-load-bearing details that look removable and aren't: the five-plus samples
   across the nose front (blunt vs cone), the `sideSm` side-roll factor (decoration flip
   without pops), the head-wiggle *delta* injection (sinuous path without drift), and the

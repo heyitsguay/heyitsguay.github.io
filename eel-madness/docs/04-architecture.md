@@ -6,6 +6,9 @@
 eel-madness/
   index.html        DOM skeleton: <canvas id="water"> under <svg id="eel-layer">, hint text
   style.css         fullscreen stacking, eel/wig/eye styling, level-up popups, touch-action: none
+  studio.html       the animator studio (reboot, docs/specs/s01): a separate entry
+  studio.css        point + panel importing the game modules — review one asset at a
+  js/studio/        time. NOT in the game's load path; the game never imports it.
   docs/             these documents
   tests/            headless suites (check-*.mjs) + run.sh, the one-command check runner
   js/

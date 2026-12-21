@@ -173,7 +173,11 @@ const GIANT_SLOW = 1.8;         // the giant's spurt/drift cycle, statelier
 
 // ---- Roaming fish (docs/09): one spine-fish framework, three species ----
 // Muted organic tones, minnow-style wiggle, greet-and-follow like reef fish.
-const ROAMERS = {
+// Exported: these ARE the paper-doll parameter records (docs/13, docs/specs/
+// s01) — the animator studio binds live knobs to them. Fields read per frame
+// (speed, turn, wave, len…) apply live; N is structural (buffers sized at
+// pool build) and needs a reload.
+export const ROAMERS = {
   salmon: {   // the honest average fish: shiny pinkish silver, muted; FLOCKS
     N: 9, len: 52, w: [1.6, 3.8, 5.2, 5.6, 5.2, 4.4, 3.2, 1.6, 4.6],
     speed: 78, dart: 200, turn: 2.4, fleeR: 160, fleeS: 0.45,
@@ -348,6 +352,10 @@ export class Critters {
     this.time = 0;
     this.dt = 1 / 60;
     this.eelX = 0; this.eelY = 0;
+    // Ambient spawning switch (docs/specs/s01): the animator studio sets this
+    // false to place subjects by hand — no tensor ticks, no backfill. The
+    // game never touches it.
+    this.ambient = true;
 
     // Wander-leaders: schools split and join through these (docs/07).
     this.leaders = [];
@@ -971,7 +979,7 @@ export class Critters {
       spawnFns[R.key] = (f, x, y) => this.spawnRoamer(f, R.vis, x, y);
     }
     for (const name of Object.keys(this.species)) {
-      this.spawnTick(name, worldH, spawnFns[name]);
+      if (this.ambient) this.spawnTick(name, worldH, spawnFns[name]);
     }
 
     // FAST-TRAVEL BACKFILL (docs/09): a boosting eel sweeps fresh water into
@@ -983,7 +991,7 @@ export class Critters {
     const prevCamX = this.lastCamX ?? cam.x;
     this.lastCamX = cam.x;
     const swept = Math.abs(cam.x - prevCamX);
-    if (swept > 1.5 && swept < viewW * 2) {   // teleports don't owe spawns
+    if (this.ambient && swept > 1.5 && swept < viewW * 2) {   // teleports don't owe spawns
       const xr = cam.x > prevCamX
         ? [this.view.x1, this.vic.x1] : [this.vic.x0, this.view.x0];
       const owed = Math.min(2, swept / viewW) * SEA.CATCHUP;

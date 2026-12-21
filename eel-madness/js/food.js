@@ -122,6 +122,10 @@ export class Food {
       this.makeWhite(key, cfg.asset);
     }
     this.time = 0;
+    // Ambient spawning switch (docs/specs/s01): the animator studio sets this
+    // false to drop items by hand — the Poisson processes go quiet. The game
+    // never touches it.
+    this.ambient = true;
   }
 
   // Precompute the suck-in's white-tinted sprite (docs/06) — an offscreen
@@ -263,12 +267,14 @@ export class Food {
     const mx = eel.x + eel.hx * MOUTH_FWD, my = eel.y + eel.hy * MOUTH_FWD;
 
     // Population-damped Poisson spawning, one process per type.
-    for (const [key, cfg] of Object.entries(FOODS)) {
-      let pop = 0;
-      const pool = cfg.patch ? this.patches : this.items;
-      for (const it of pool) if (it.alive && it.key === key) pop++;
-      const rate = SPAWN_BASE * cfg.rarity * Math.max(0, 1 - pop / cfg.rarity);
-      if (rate > 0 && Math.random() < rate * dt) this.spawnOne(key, cfg, eel, cam, viewW);
+    if (this.ambient) {
+      for (const [key, cfg] of Object.entries(FOODS)) {
+        let pop = 0;
+        const pool = cfg.patch ? this.patches : this.items;
+        for (const it of pool) if (it.alive && it.key === key) pop++;
+        const rate = SPAWN_BASE * cfg.rarity * Math.max(0, 1 - pop / cfg.rarity);
+        if (rate > 0 && Math.random() < rate * dt) this.spawnOne(key, cfg, eel, cam, viewW);
+      }
     }
 
     // The buzz (docs/10): rare+ items jitter — a random target resampled

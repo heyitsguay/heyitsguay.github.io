@@ -353,6 +353,13 @@ export const EAT_FX = {
   LEVELUP_MUL: 1.4,  // flash+shake multiplier when the bite levels an axis up (docs/08)
 };
 
+// The eel's own greet heart (docs/07): rose-pink, the EEL MAGIC hue — a
+// little fan of three off the head. (Lives here so the animator studio and
+// main.js emit the same signature.)
+export const EEL_HEART = {
+  color: '#ff9db8', size: 16.5, count: 3, pattern: 'fan', spread: 16,
+};
+
 // ---- Greeting (docs/07) ------------------------------------------------------
 export const GREET = {
   RANGE: 128,   // px — critters this close to the eel's head respond
